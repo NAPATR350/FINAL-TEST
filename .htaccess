@@ -1,0 +1,11 @@
+# เปิด index.html โดยอัตโนมัติเมื่อเข้าเว็บ
+DirectoryIndex index.html
+
+# เปิดใช้การติดตาม Symlinks (สำหรับลิงก์ไฟล์)
+Options +FollowSymlinks
+
+# ป้องกันการแสดงรายการไฟล์ในโฟลเดอร์
+Options -Indexes
+
+# กำหนด Error Document (ถ้าเพจไม่พบ)
+ErrorDocument 404 /404.html

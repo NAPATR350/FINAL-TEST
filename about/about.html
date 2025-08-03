@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลส่วนตัวนักศึกษา</title>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .student-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+        }
+        .student-image {
+            width: 150px;
+            height: 180px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+        .student-info {
+            flex: 1;
+        }
+        .student-info h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        .info-item {
+            margin-bottom: 10px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #7f8c8d;
+            display: inline-block;
+            width: 100px;
+        }
+        .edit-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .edit-btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="student-card">
+        <img src="image-profile2.jpg" alt="รูปนักศึกษา" class="student-image" id="studentImg">
+        
+        <div class="student-info">
+            <h2>ข้อมูลส่วนตัวนักศึกษา</h2>
+            
+            <div class="info-item">
+                <span class="info-label">ชื่อ-สกุล:</span>
+                <span id="studentName">นายณภัทร จงกล</span>
+            </div>
+            
+            <div class="info-item">
+                <span class="info-label">รหัสนักศึกษา:</span>
+                <span id="studentId">67130350</span>
+            </div>
+            
+            <div class="info-item">
+                <span class="info-label">คณะ:</span>
+                <span id="faculty">วิศวกรรมศาสตร์</span>
+            </div>
+            
+            <div class="info-item">
+                <span class="info-label">สาขา:</span>
+                <span id="major">วิศวกรรมคอมพิวเตอร์ ปริญญาโท</span>
+            </div>
+            
+            <div class="info-item">
+                <span class="info-label">ชั้นปี:</span>
+                <span id="year">1</span>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>

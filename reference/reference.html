@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการรายการอ้างอิงวิจัย</title>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .action-buttons {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .add-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .edit-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+        .cancel-btn {
+            background-color: #95a5a6;
+            color: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .form-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .pdf-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>จัดการรายการอ้างอิงวิจัย</h1>
+        
+        <div class="action-buttons">
+            <button class="add-btn" id="addBtn">เพิ่มรายการอ้างอิง</button>
+        </div>
+        
+        <div class="form-container" id="formContainer">
+            <div class="form-group">
+                <label for="citation">การอ้างอิง (รูปแบบ IEEE):</label>
+                <textarea id="citation" placeholder="ตัวอย่าง: [1] A. Smith and B. Johnson, 'Predicting student performance...'"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="pdfUrl">ลิงก์ไฟล์ PDF:</label>
+                <input type="text" id="pdfUrl" placeholder="https://example.com/papers/paper1.pdf">
+            </div>
+            
+            <div class="form-group">
+                <button class="save-btn" id="saveBtn">บันทึก</button>
+                <button class="cancel-btn" id="cancelBtn">ยกเลิก</button>
+                <input type="hidden" id="editId">
+            </div>
+        </div>
+        
+        <table id="referencesTable">
+            <thead>
+                <tr>
+                    <th>การอ้างอิง</th>
+                    <th>ไฟล์ PDF</th>
+                    <th>การดำเนินการ</th>
+                </tr>
+            </thead>
+            <tbody id="referencesBody">
+                <!-- ข้อมูลจะถูกเพิ่มโดย JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // ตัวแปรเก็บข้อมูล (ในกรณีจริงควรดึงจาก API)
+        let references = [
+            {
+                id: 1,
+                citation: "[1]	S. Samanta, M. Pratama, S. Sundaram, and N. Srikanth, “A Dual Network Solution (DNS) for Lag-Free Time Series Forecasting,” in 2020 International Joint Conference on Neural Networks (IJCNN), Glasgow, United Kingdom: IEEE, July 2020, pp. 1–8. doi: 10.1109/IJCNN48605.2020.9207022.",
+                pdfUrl: "../reference/first.pdf"
+            },
+            {
+                id: 2,
+                citation: "[3]	Y. Lin, S. Liu, H. Yang, and H. Wu, “Stock Trend Prediction Using Candlestick Charting and Ensemble Machine Learning Techniques With a Novelty Feature Engineering Scheme,” IEEE Access, vol. 9, pp. 101433–101446, 2021, doi: 10.1109/access.2021.3096825.",
+                pdfUrl: "../reference/second.pdf"
+            },
+            {
+                id: 3,
+                citation: "[2]	J. Li, L. Song, D. Wu, J. Shui, and T. Wang, “Lagging problem in financial time series forecasting,” Neural Comput. Appl., vol. 35, no. 28, pp. 20819–20839, Oct. 2023, doi: 10.1007/s00521-023-08879-1.",
+                pdfUrl: "../reference/third.pdf"
+            }
+        ];
+        let isEditing = false;
+        let nextId = references.length > 0 ? Math.max(...references.map(r => r.id)) + 1 : 1;
+        
+        // DOM Elements
+        const addBtn = document.getElementById('addBtn');
+        const formContainer = document.getElementById('formContainer');
+        const citationInput = document.getElementById('citation');
+        const pdfUrlInput = document.getElementById('pdfUrl');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const editIdInput = document.getElementById('editId');
+        const referencesBody = document.getElementById('referencesBody');
+        
+        // Event Listeners
+        addBtn.addEventListener('click', showAddForm);
+        saveBtn.addEventListener('click', saveReference);
+        cancelBtn.addEventListener('click', cancelEdit);
+        
+        // โหลดข้อมูลเมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', () => {
+            renderReferences();
+        });
+        
+        // ฟังก์ชันแสดงฟอร์มเพิ่มข้อมูล
+        function showAddForm() {
+            isEditing = false;
+            citationInput.value = '';
+            pdfUrlInput.value = '';
+            editIdInput.value = '';
+            formContainer.style.display = 'block';
+        }
+        
+        // ฟังก์ชันบันทึกข้อมูล
+        function saveReference() {
+            const citation = citationInput.value.trim();
+            const pdfUrl = pdfUrlInput.value.trim();
+            
+            if (!citation) {
+                alert('กรุณากรอกการอ้างอิง');
+                return;
+            }
+            
+            const referenceData = {
+                citation: citation,
+                pdfUrl: pdfUrl
+            };
+            
+            if (isEditing) {
+                // แก้ไขข้อมูล
+                const id = parseInt(editIdInput.value);
+                const index = references.findIndex(ref => ref.id === id);
+                if (index !== -1) {
+                    references[index] = { ...referenceData, id };
+                }
+            } else {
+                // เพิ่มข้อมูลใหม่
+                referenceData.id = nextId++;
+                references.push(referenceData);
+            }
+            
+            renderReferences();
+            cancelEdit();
+        }
+        
+        // ฟังก์ชันยกเลิกการแก้ไข
+        function cancelEdit() {
+            formContainer.style.display = 'none';
+        }
+        
+        // ฟังก์ชันลบข้อมูลอ้างอิง
+        function deleteReference(id) {
+            if (!confirm('คุณแน่ใจว่าต้องการลบรายการนี้?')) return;
+            
+            references = references.filter(ref => ref.id !== id);
+            renderReferences();
+        }
+        
+        // ฟังก์ชันแสดงข้อมูลในตาราง
+        function renderReferences() {
+            referencesBody.innerHTML = '';
+            
+            if (references.length === 0) {
+                referencesBody.innerHTML = '<tr><td colspan="3" style="text-align: center;">ไม่มีข้อมูลรายการอ้างอิง</td></tr>';
+                return;
+            }
+            
+            // เรียงลำดับตามหมายเลขในวงเล็บ
+            references.sort((a, b) => {
+                const numA = parseInt(a.citation.match(/\[(\d+)\]/)[1]);
+                const numB = parseInt(b.citation.match(/\[(\d+)\]/)[1]);
+                return numA - numB;
+            });
+            
+            references.forEach(ref => {
+                const row = document.createElement('tr');
+                
+                // คอลัมน์การอ้างอิง
+                const citationCell = document.createElement('td');
+                citationCell.textContent = ref.citation;
+                
+                // คอลัมน์ไฟล์ PDF
+                const pdfCell = document.createElement('td');
+                if (ref.pdfUrl) {
+                    const pdfLink = document.createElement('a');
+                    pdfLink.href = ref.pdfUrl;
+                    pdfLink.textContent = 'เปิดไฟล์ PDF';
+                    pdfLink.target = '_blank';
+                    pdfLink.style.color = '#e74c3c';
+                    pdfLink.style.textDecoration = 'none';
+                    pdfLink.style.fontWeight = 'bold';
+                    pdfCell.appendChild(pdfLink);
+                } else {
+                    pdfCell.textContent = 'ไม่มีไฟล์';
+                }
+                
+                // คอลัมน์การดำเนินการ
+                const actionCell = document.createElement('td');
+                actionCell.style.display = 'flex';
+                actionCell.style.gap = '5px';
+                
+                const editButton = document.createElement('button');
+                editButton.textContent = 'แก้ไข';
+                editButton.className = 'edit-btn';
+                editButton.addEventListener('click', () => editReference(ref.id));
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'ลบ';
+                deleteButton.className = 'delete-btn';
+                deleteButton.addEventListener('click', () => deleteReference(ref.id));
+                
+                actionCell.appendChild(editButton);
+                actionCell.appendChild(deleteButton);
+                
+                row.appendChild(citationCell);
+                row.appendChild(pdfCell);
+                row.appendChild(actionCell);
+                
+                referencesBody.appendChild(row);
+            });
+        }
+        
+        // ฟังก์ชันแก้ไขข้อมูล
+        function editReference(id) {
+            const reference = references.find(ref => ref.id === id);
+            if (reference) {
+                isEditing = true;
+                citationInput.value = reference.citation;
+                pdfUrlInput.value = reference.pdfUrl || '';
+                editIdInput.value = reference.id;
+                formContainer.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

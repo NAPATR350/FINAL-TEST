@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    container_name: apache_web
+    ports:
+      - "80:80"
+    restart: always
+    environment:
+      - VIRTUAL_HOST=napatr.store
+    volumes:
+      - /home/ubuntu/webSite:/usr/local/apache2/htdocs
